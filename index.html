@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Kuis Teks Naratif</title>
+    <style>
+      body {
+        font-family: "Poppins", sans-serif;
+        background: linear-gradient(135deg, #fceabb, #f8b500);
+        margin: 0;
+        padding: 0;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        min-height: 100vh;
+      }
+      .quiz-container {
+        background: #fff;
+        border-radius: 15px;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        width: 90%;
+        max-width: 600px;
+        padding: 30px;
+        text-align: center;
+      }
+      h1 {
+        color: #333;
+      }
+      .question {
+        margin: 20px 0;
+        font-size: 18px;
+        text-align: left;
+      }
+      label {
+        display: block;
+        text-align: left;
+        margin: 8px 0;
+        background: #f5f5f5;
+        padding: 8px;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: background 0.3s;
+      }
+      label:hover {
+        background: #ffe7a0;
+      }
+      button {
+        background: #f8b500;
+        border: none;
+        padding: 10px 20px;
+        border-radius: 8px;
+        cursor: pointer;
+        color: white;
+        font-size: 16px;
+        margin-top: 20px;
+        transition: background 0.3s;
+      }
+      button:hover {
+        background: #d79c00;
+      }
+      #result {
+        font-weight: bold;
+        font-size: 20px;
+        color: #333;
+        margin-top: 20px;
+      }
+      input[type="text"] {
+        width: 90%;
+        padding: 10px;
+        border-radius: 8px;
+        border: 1px solid #ccc;
+        margin-bottom: 10px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="quiz-container">
+      <h1>Kuis Teks Naratif</h1>
+
+      <div id="user-info">
+        <input type="text" id="studentName" placeholder="Nama Lengkap" required /><br />
+        <input type="text" id="studentClass" placeholder="Kelas (misal: 8A)" required /><br />
+        <button onclick="startQuiz()">Mulai Kuis</button>
+      </div>
+
+      <div id="quiz" style="display: none">
+        <div id="question-container"></div>
+        <button id="next-btn" onclick="nextQuestion()">Soal Berikutnya</button>
+      </div>
+
+      <div id="result"></div>
+    </div>
+
+    <script>
+      // === Soal Kuis ===
+      const questions = [
+        {
+          question: "1. Apa tujuan utama teks naratif?",
+          options: ["Menghibur pembaca", "Memberikan instruksi", "Menjelaskan proses", "Mendeskripsikan tempat"],
+          answer: "Menghibur pembaca",
+        },
+        {
+          question: "2. Struktur teks naratif yang benar adalah ...",
+          options: ["Orientation - Complication - Resolution", "Introduction - Body - Closing", "Goal - Steps", "Identification - Description"],
+          answer: "Orientation - Complication - Resolution",
+        },
+        {
+          question: "3. Dalam teks naratif, konflik biasanya muncul pada bagian ...",
+          options: ["Orientation", "Complication", "Resolution", "Coda"],
+          answer: "Complication",
+        },
+        {
+          question: "4. Ciri bahasa teks naratif adalah ...",
+          options: ["Menggunakan kalimat perintah", "Menggunakan kalimat tanya", "Menggunakan past tense", "Menggunakan future tense"],
+          answer: "Menggunakan past tense",
+        },
+        {
+          question: "5. Berikut yang termasuk contoh teks naratif adalah ...",
+          options: ["Resep membuat kue", "Legenda Malin Kundang", "Prosedur mencuci tangan", "Deskripsi hewan"],
+          answer: "Legenda Malin Kundang",
+        },
+      ];
+
+      let currentQuestion = 0;
+      let score = 0;
+
+      function startQuiz() {
+        const name = document.getElementById("studentName").value.trim();
+        const kelas = document.getElementById("studentClass").value.trim();
+        if (name === "" || kelas === "") {
+          alert("Nama dan kelas wajib diisi!");
+          return;
+        }
+        document.getElementById("user-info").style.display = "none";
+        document.getElementById("quiz").style.display = "block";
+        showQuestion();
+      }
+
+      function showQuestion() {
+        const q = questions[currentQuestion];
+        const container = document.getElementById("question-container");
+        container.innerHTML = `
+        <div class="question">${q.question}</div>
+        ${q.options.map((opt, i) => `<label><input type="radio" name="answer" value="${opt}"> ${opt}</label>`).join("")}
+      `;
+      }
+
+      function nextQuestion() {
+        const selected = document.querySelector('input[name="answer"]:checked');
+        if (!selected) {
+          alert("Pilih jawaban dulu!");
+          return;
+        }
+
+        if (selected.value === questions[currentQuestion].answer) {
+          score += 20; // 5 soal x 20 poin = 100
+        }
+
+        currentQuestion++;
+        if (currentQuestion < questions.length) {
+          showQuestion();
+        } else {
+          showResult();
+        }
+      }
+
+      function showResult() {
+        document.getElementById("quiz").style.display = "none";
+        const resultDiv = document.getElementById("result");
+        resultDiv.innerHTML = `Skor kamu: <span style="color:#f8b500">${score}</span>`;
+
+        // === Kirim otomatis ke Google Form ===
+        const formUrl = "https://docs.google.com/forms/u/0/d/e/1FAIpQLSciNoX2ZpmKSDXXIWQw8eZ5XHf7qjKUsGvGbi_BH-vOPvj4Tw/formResponse";
+        const formData = new FormData();
+        formData.append("entry.545397402", document.getElementById("studentName").value);
+        formData.append("entry.867703803", document.getElementById("studentClass").value);
+        formData.append("entry.1871040606", score);
+
+        fetch(formUrl, { method: "POST", body: formData })
+          .then(() => {
+            resultDiv.innerHTML += `<br><small>Data kamu berhasil dikirim ke guru ✅</small>`;
+            console.log("✅ Data sent to Google Form");
+          })
+          .catch((err) => {
+            resultDiv.innerHTML += `<br><small style="color:red;">Gagal mengirim data 😢</small>`;
+            console.error("Error:", err);
+          });
+      }
+    </script>
+  </body>
+</html>
